@@ -1,0 +1,135 @@
+<div class="shell">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <span class="sidebar-title">Documents</span>
+    </div>
+
+    <div class="upload-area">
+      <input #fileInput type="file" accept=".docx" style="display:none" (change)="onFileSelected($event)">
+      <button class="upload-btn" [disabled]="uploading" (click)="triggerUpload()">
+        <span class="upload-icon">&#8593;</span>
+        {{ uploading ? 'Uploading...' : 'Upload .docx' }}
+      </button>
+      <div class="progress-bar" *ngIf="uploading">
+        <div class="progress-fill" [style.width.%]="uploadProgress"></div>
+      </div>
+    </div>
+
+    <div class="file-list">
+      <div
+        *ngFor="let file of files"
+        class="file-item"
+        [class.active]="file.id === selectedFile?.id"
+        [title]="file.fileName"
+        (click)="openFile(file)"
+      >
+        <span class="file-icon">&#128196;</span>
+        <div class="file-meta">
+          <span class="file-name">{{ file.fileName }}</span>
+          <span class="file-date">{{ file.updatedAt | date:'MMM d, y' }}</span>
+        </div>
+        <button class="delete-btn" title="Delete" (click)="deleteFile(file, $event)">&#10005;</button>
+      </div>
+      <div *ngIf="files.length === 0" class="no-files">
+        No documents yet.<br>Upload one to get started.
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main area -->
+  <main class="main">
+
+    <!-- Tabs -->
+    <div class="tab-bar">
+      <button class="tab-btn" [class.active]="activeTab === 'onlyoffice'" (click)="switchTab('onlyoffice')">
+        <span class="tab-icon">✏️</span> OnlyOffice
+      </button>
+      <button class="tab-btn" [class.active]="activeTab === 'aspose'" (click)="switchTab('aspose')">
+        <span class="tab-icon">👁️</span> Aspose Preview
+      </button>
+      <button class="tab-btn" [class.active]="activeTab === 'syncfusion'" (click)="switchTab('syncfusion')">
+        <span class="tab-icon">✏️</span> Syncfusion
+      </button>
+    </div>
+
+    <!-- Content area -->
+    <div class="content">
+
+      <!-- Placeholder -->
+      <div class="placeholder" *ngIf="!selectedFile && !loading">
+        <div class="placeholder-icon">&#128196;</div>
+        <p>Select a document to open it</p>
+      </div>
+
+      <!-- Saving -->
+      <div class="loading-overlay" *ngIf="saving">
+        <div class="spinner"></div>
+        <p>Saving document…</p>
+      </div>
+
+      <!-- Loading -->
+      <div class="loading-overlay" *ngIf="loading">
+        <div class="spinner"></div>
+        <p>{{ activeTab === 'aspose' ? 'Rendering with Aspose…' : 'Opening document…' }}</p>
+      </div>
+
+      <!-- Action bar (shown when a doc is open and not loading) -->
+      <div class="doc-action-bar" *ngIf="selectedFile && !loading">
+        <span class="doc-title-label">{{ selectedFile.fileName }}</span>
+        <div class="doc-action-bar-spacer"></div>
+        <button class="action-save-btn" *ngIf="activeTab === 'onlyoffice'" (click)="saveAndClose()">
+          &#128190; Save &amp; Close
+        </button>
+        <button class="action-save-btn" *ngIf="activeTab === 'syncfusion'" (click)="saveSyncfusion()">
+          &#128190; Save
+        </button>
+        <ng-container *ngIf="activeTab === 'aspose'">
+          <button class="action-save-btn" *ngIf="!asposeEditing" (click)="enableAsposeEdit()">
+            &#9998; Edit
+          </button>
+          <button class="action-save-btn" *ngIf="asposeEditing" (click)="saveAsposeChanges()">
+            &#128190; Save Changes
+          </button>
+          <button class="action-save-btn" (click)="downloadDocx()">
+            &#8659; Download DOCX
+          </button>
+          <button class="action-close-btn" (click)="closeAspose()">
+            &#10005; Close
+          </button>
+        </ng-container>
+      </div>
+
+      <!-- OnlyOffice editor — always in DOM -->
+      <div
+        id="editor-container"
+        [style.display]="activeTab === 'onlyoffice' && selectedFile && !loading ? 'block' : 'none'"
+        [class.has-action-bar]="selectedFile && !loading"
+      ></div>
+
+      <!-- Syncfusion editor — only mounted when tab is active -->
+      <div
+        *ngIf="activeTab === 'syncfusion' && selectedFile && !loading"
+        class="syncfusion-wrapper has-action-bar"
+      >
+        <ejs-documenteditorcontainer
+          #syncContainer
+          [enableToolbar]="true"
+          (created)="onSyncCreated()"
+          width="100%"
+          height="100%"
+        ></ejs-documenteditorcontainer>
+      </div>
+
+      <!-- Aspose preview iframe -->
+      <iframe
+        *ngIf="activeTab === 'aspose' && asposePreviewUrl && !loading"
+        [src]="asposePreviewUrl"
+        [class.editing]="asposeEditing"
+        class="aspose-frame has-action-bar"
+        sandbox="allow-same-origin"
+      ></iframe>
+
+    </div>
+  </main>
+</div>

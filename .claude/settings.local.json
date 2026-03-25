@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(docker --version)",
+      "Bash(docker run:*)",
+      "Bash(docker exec:*)",
+      "WebSearch",
+      "WebFetch(domain:nitaac.nih.gov)",
+      "WebFetch(domain:grants.nih.gov)",
+      "Read(//c/Users/the_a/.claude/projects/C--Users-the-a-OneDrive-Documents-onlyoffice/9952457f-60ea-454d-960f-3216d6466c42/tool-results/**)",
+      "Bash(ls -la *.docx)",
+      "Bash(docker cp:*)",
+      "WebFetch(domain:www.ema.europa.eu)",
+      "WebFetch(domain:commission.europa.eu)",
+      "WebFetch(domain:www.mass.gov)",
+      "WebFetch(domain:www.npmjs.com)",
+      "Bash(curl -s http://localhost:5000/api/aspose/preview/1)"
+    ]
+  }
+}

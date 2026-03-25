@@ -1,0 +1,6 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; width: 100%; overflow: hidden; font-family: 'Segoe UI', sans-serif; background: #1a1a2e; color: #e0e0e0; }
+
+/* Hide Syncfusion trial license banner */
+.e-de-ctnr-licensing-msg,
+.e-dlg-container:has(.e-de-ctnr-licensing-msg) { display: none !important; }
